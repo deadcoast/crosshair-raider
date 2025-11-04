@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milky Crosshair Suite - Advanced Crosshair Editor</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0a0e12;
+            color: #e0e4e8;
+            background-image: 
+                repeating-linear-gradient(0deg, rgba(255, 115, 0, 0.03) 0px, transparent 1px, transparent 2px, rgba(255, 115, 0, 0.03) 3px),
+                repeating-linear-gradient(90deg, rgba(0, 200, 255, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 200, 255, 0.03) 3px),
+                linear-gradient(180deg, #0a0e12 0%, #141a22 50%, #0d1419 100%);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            color: #ff7300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 
+                0 0 20px rgba(0, 200, 255, 0.5),
+                0 0 40px rgba(0, 200, 255, 0.3);
+        }
+
+        .subtitle {
+            color: #8a9aa8;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Main Layout */
+        .editor-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Canvas Section */
+        .canvas-section {
+            background: linear-gradient(135deg, rgba(20, 30, 40, 0.95) 0%, rgba(10, 20, 30, 0.95) 100%);
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 115, 0, 0.2);
+        }
+
+        .canvas-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ff7300;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .canvas-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            background: rgba(255, 115, 0, 0.2);
+            color: #ff7300;
+            border: 1px solid rgba(255, 115, 0, 0.3);
+            padding: 0.4rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 115, 0, 0.3);
+            border-color: #ff7300;
+        }
+
+        .btn-cyan {
+            background: rgba(100, 180, 255, 0.2);
+            color: #64b4ff;
+            border-color: rgba(100, 180, 255, 0.3);
+        }
+
+        .btn-cyan:hover {
+            background: rgba(100, 180, 255, 0.3);
+            border-color: #64b4ff;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #crosshairCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .canvas-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            color: #8a9aa8;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background: linear-gradient(135deg, rgba(20, 30, 40, 0.95) 0%, rgba(10, 20, 30, 0.95) 100%);
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .controls-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .controls-panel::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+
+        .controls-panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 115, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        .control-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64b4ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '▸';
+            color: #ff7300;
+        }
+
+        .control-group {
+            margin-bottom: 1rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #b8c8d8;
+        }
+
+        .control-value {
+            font-family: 'Share Tech Mono', monospace;
+            color: #ff7300;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #ff7300;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #ff9533;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 40px;
+            border: 2px solid rgba(100, 180, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255, 115, 0, 0.2);
+            border: 1px solid rgba(255, 115, 0, 0.3);
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #ff7300;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .file-upload-label:hover {
+            background: rgba(255, 115, 0, 0.3);
+            border-color: #ff7300;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.6rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            border-radius: 6px;
+            color: #e0e4e8;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #ff7300;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .preset-btn {
+            padding: 0.6rem;
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.3);
+            color: #b8c8d8;
+        }
+
+        .preset-btn:hover {
+            border-color: #64b4ff;
+            background: rgba(100, 180, 255, 0.1);
+            color: #64b4ff;
+        }
+
+        .preset-btn.active {
+            border-color: #ff7300;
+            background: rgba(255, 115, 0, 0.2);
+            color: #ff7300;
+        }
+
+        .color-preset {
+            width: 100%;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-preset:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .eye-color-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .eye-color-btn {
+            padding: 0.6rem;
+            border: 2px solid rgba(100, 180, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .eye-color-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .eye-color-btn:hover {
+            border-color: #64b4ff;
+            background: rgba(100, 180, 255, 0.1);
+        }
+
+        .eye-color-btn.active {
+            border-color: #ff7300;
+            background: rgba(255, 115, 0, 0.2);
+        }
+
+        /* Presets Section */
+        .presets-section {
+            background: linear-gradient(135deg, rgba(20, 30, 40, 0.95) 0%, rgba(10, 20, 30, 0.95) 100%);
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .preset-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .preset-card:hover {
+            border-color: #64b4ff;
+            background: rgba(100, 180, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .preset-name {
+            font-weight: 600;
+            color: #64b4ff;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .preset-desc {
+            font-size: 0.8rem;
+            color: #8a9aa8;
+        }
+
+        @media (max-width: 1200px) {
+            .editor-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-panel {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .preset-grid,
+            .eye-color-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .info-banner {
+            background: rgba(255, 115, 0, 0.1);
+            border: 1px solid rgba(255, 115, 0, 0.3);
+            border-left: 4px solid #ff7300;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #b8c8d8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">MILKY CROSSHAIR</div>
+            <h1>Crosshair Suite</h1>
+            <div class="subtitle">Advanced Eye-Optimized Crosshair Editor</div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <strong>💡 Pro Tip:</strong> Upload your game screenshot for real-world testing. Adjust crosshair settings in real-time and optimize based on your eye color for maximum visibility.
+        </div>
+
+        <!-- Main Editor -->
+        <div class="editor-layout">
+            <!-- Canvas Section -->
+            <div class="canvas-section">
+                <div class="canvas-header">
+                    <div class="canvas-title">Live Preview</div>
+                    <div class="canvas-controls">
+                        <button class="btn btn-cyan" onclick="resetCanvas()">Reset View</button>
+                        <button class="btn" onclick="exportSettings()">Export</button>
+                    </div>
+                </div>
+                
+                <div class="canvas-wrapper">
+                    <canvas id="crosshairCanvas"></canvas>
+                </div>
+
+                <div class="canvas-info">
+                    <span>Click and drag to reposition crosshair</span>
+                    <span id="canvasSize">Canvas: 1920×1080</span>
+                </div>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="controls-panel">
+                <!-- Screenshot Upload -->
+                <div class="control-section">
+                    <div class="section-title">Background</div>
+                    <div class="control-group">
+                        <label class="file-upload-label" for="screenshotUpload">
+                            📷 Upload Screenshot
+                        </label>
+                        <input type="file" id="screenshotUpload" accept="image/*" onchange="handleImageUpload(event)">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Environment Preset</span>
+                        </div>
+                        <select id="backgroundPreset" onchange="setBackgroundPreset()">
+                            <option value="dark">Dark Interior</option>
+                            <option value="bright">Bright Outdoor</option>
+                            <option value="desert">Desert/Sand</option>
+                            <option value="snow">Snow/Ice</option>
+                            <option value="industrial">Industrial/Metal</option>
+                            <option value="forest">Forest/Green</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Eye Color Optimization -->
+                <div class="control-section">
+                    <div class="section-title">Eye Color Optimization</div>
+                    <div class="eye-color-selector">
+                        <div class="eye-color-btn" onclick="selectEyeColor('lightblue')">
+                            <div class="eye-color-icon" style="background: radial-gradient(circle, #b8cce4, #5a7ea0);"></div>
+                            <span>Light Blue</span>
+                        </div>
+                        <div class="eye-color-btn" onclick="selectEyeColor('green')">
+                            <div class="eye-color-icon" style="background: radial-gradient(circle, #7fb069, #3d6033);"></div>
+                            <span>Green</span>
+                        </div>
+                        <div class="eye-color-btn" onclick="selectEyeColor('brown')">
+                            <div class="eye-color-icon" style="background: radial-gradient(circle, #8b5a3c, #3d2414);"></div>
+                            <span>Brown</span>
+                        </div>
+                        <div class="eye-color-btn" onclick="selectEyeColor('hazel')">
+                            <div class="eye-color-icon" style="background: radial-gradient(circle, #c4a569, #5c4a3a);"></div>
+                            <span>Hazel</span>
+                        </div>
+                        <div class="eye-color-btn" onclick="selectEyeColor('grey')">
+                            <div class="eye-color-icon" style="background: radial-gradient(circle, #a0a8b0, #4a5160);"></div>
+                            <span>Grey</span>
+                        </div>
+                        <div class="eye-color-btn" onclick="selectEyeColor('amber')">
+                            <div class="eye-color-icon" style="background: radial-gradient(circle, #d4a017, #704214);"></div>
+                            <span>Amber</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crosshair Style -->
+                <div class="control-section">
+                    <div class="section-title">Crosshair Style</div>
+                    <div class="preset-grid">
+                        <div class="preset-btn active" onclick="setCrosshairStyle('cross')">Cross</div>
+                        <div class="preset-btn" onclick="setCrosshairStyle('dot')">Dot</div>
+                        <div class="preset-btn" onclick="setCrosshairStyle('circle')">Circle</div>
+                        <div class="preset-btn" onclick="setCrosshairStyle('t-shape')">T-Shape</div>
+                        <div class="preset-btn" onclick="setCrosshairStyle('square')">Square</div>
+                        <div class="preset-btn" onclick="setCrosshairStyle('split')">Split</div>
+                    </div>
+                </div>
+
+                <!-- Color Settings -->
+                <div class="control-section">
+                    <div class="section-title">Color Settings</div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Crosshair Color</span>
+                        </div>
+                        <input type="color" id="crosshairColor" value="#FFB300" oninput="updateCrosshair()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Quick Colors (Eye-Optimized)</span>
+                        </div>
+                        <div class="preset-grid">
+                            <div class="color-preset" style="background-color: #FFB300;" onclick="setColor('#FFB300')" title="Amber-Gold"></div>
+                            <div class="color-preset" style="background-color: #E66C2C;" onclick="setColor('#E66C2C')" title="Warm Orange"></div>
+                            <div class="color-preset" style="background-color: #009B88;" onclick="setColor('#009B88')" title="Teal-Green"></div>
+                            <div class="color-preset" style="background-color: #00C1FF;" onclick="setColor('#00C1FF')" title="Sky Blue"></div>
+                            <div class="color-preset" style="background-color: #C13EFF;" onclick="setColor('#C13EFF')" title="Violet"></div>
+                            <div class="color-preset" style="background-color: #FFFFFF; border: 1px solid #555;" onclick="setColor('#FFFFFF')" title="White"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Size & Shape -->
+                <div class="control-section">
+                    <div class="section-title">Size & Shape</div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Thickness</span>
+                            <span class="control-value" id="thicknessValue">2px</span>
+                        </div>
+                        <input type="range" id="thickness" min="1" max="8" value="2" oninput="updateCrosshair()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Length</span>
+                            <span class="control-value" id="lengthValue">10px</span>
+                        </div>
+                        <input type="range" id="length" min="5" max="30" value="10" oninput="updateCrosshair()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Gap</span>
+                            <span class="control-value" id="gapValue">4px</span>
+                        </div>
+                        <input type="range" id="gap" min="0" max="20" value="4" oninput="updateCrosshair()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Opacity</span>
+                            <span class="control-value" id="opacityValue">0.85</span>
+                        </div>
+                        <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.85" oninput="updateCrosshair()">
+                    </div>
+                </div>
+
+                <!-- Outline Settings -->
+                <div class="control-section">
+                    <div class="section-title">Outline</div>
+                    <div class="control-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="outlineEnabled" onchange="updateCrosshair()">
+                            <label>Enable Outline</label>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Outline Color</span>
+                        </div>
+                        <input type="color" id="outlineColor" value="#0A0A0A" oninput="updateCrosshair()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Outline Thickness</span>
+                            <span class="control-value" id="outlineThicknessValue">1px</span>
+                        </div>
+                        <input type="range" id="outlineThickness" min="1" max="4" value="1" oninput="updateCrosshair()">
+                    </div>
+                </div>
+
+                <!-- Center Dot -->
+                <div class="control-section">
+                    <div class="section-title">Center Dot</div>
+                    <div class="control-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="centerDotEnabled" onchange="updateCrosshair()">
+                            <label>Enable Center Dot</label>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Dot Size</span>
+                            <span class="control-value" id="dotSizeValue">2px</span>
+                        </div>
+                        <input type="range" id="dotSize" min="1" max="8" value="2" oninput="updateCrosshair()">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('crosshairCanvas');
+        const ctx = canvas.getContext('2d');
+        let backgroundImage = null;
+        let crosshairX = 0;
+        let crosshairY = 0;
+        let isDragging = false;
+        let currentStyle = 'cross';
+        let currentEyeColor = null;
+
+        // Eye color presets
+        const eyeColorPresets = {
+            lightblue: { primary: '#FFB300', secondary: '#E66C2C', name: 'Light Blue Eyes' },
+            green: { primary: '#F7D100', secondary: '#E05C40', name: 'Green Eyes' },
+            brown: { primary: '#00C1FF', secondary: '#FFDD33', name: 'Brown Eyes' },
+            hazel: { primary: '#00E5C2', secondary: '#F08B2C', name: 'Hazel Eyes' },
+            grey: { primary: '#E4A11B', secondary: '#CC6E38', name: 'Grey Eyes' },
+            amber: { primary: '#00C4FF', secondary: '#FFD166', name: 'Amber Eyes' }
+        };
+
+        // Background presets
+        const backgroundPresets = {
+            dark: '#1a1a1a',
+            bright: '#e8e8e8',
+            desert: '#d4a574',
+            snow: '#f0f0f5',
+            industrial: '#4a5160',
+            forest: '#3d5a3d'
+        };
+
+        function initCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            crosshairX = canvas.width / 2;
+            crosshairY = canvas.height / 2;
+            updateCanvasSize();
+            updateCrosshair();
+        }
+
+        function updateCanvasSize() {
+            document.getElementById('canvasSize').textContent = `Canvas: ${canvas.width}×${canvas.height}`;
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        backgroundImage = img;
+                        updateCrosshair();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function setBackgroundPreset() {
+            const preset = document.getElementById('backgroundPreset').value;
+            backgroundImage = null;
+            updateCrosshair();
+        }
+
+        function selectEyeColor(color) {
+            currentEyeColor = color;
+            document.querySelectorAll('.eye-color-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.eye-color-btn').classList.add('active');
+            
+            const preset = eyeColorPresets[color];
+            document.getElementById('crosshairColor').value = preset.primary;
+            updateCrosshair();
+        }
+
+        function setCrosshairStyle(style) {
+            currentStyle = style;
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateCrosshair();
+        }
+
+        function setColor(color) {
+            document.getElementById('crosshairColor').value = color;
+            updateCrosshair();
+        }
+
+        function updateCrosshair() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw background
+            const preset = document.getElementById('backgroundPreset').value;
+            if (backgroundImage) {
+                ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = backgroundPresets[preset];
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Get settings
+            const color = document.getElementById('crosshairColor').value;
+            const thickness = parseInt(document.getElementById('thickness').value);
+            const length = parseInt(document.getElementById('length').value);
+            const gap = parseInt(document.getElementById('gap').value);
+            const opacity = parseFloat(document.getElementById('opacity').value);
+            const outlineEnabled = document.getElementById('outlineEnabled').checked;
+            const outlineColor = document.getElementById('outlineColor').value;
+            const outlineThickness = parseInt(document.getElementById('outlineThickness').value);
+            const centerDotEnabled = document.getElementById('centerDotEnabled').checked;
+            const dotSize = parseInt(document.getElementById('dotSize').value);
+
+            // Update value displays
+            document.getElementById('thicknessValue').textContent = thickness + 'px';
+            document.getElementById('lengthValue').textContent = length + 'px';
+            document.getElementById('gapValue').textContent = gap + 'px';
+            document.getElementById('opacityValue').textContent = opacity.toFixed(2);
+            document.getElementById('outlineThicknessValue').textContent = outlineThickness + 'px';
+            document.getElementById('dotSizeValue').textContent = dotSize + 'px';
+
+            ctx.globalAlpha = opacity;
+
+            // Draw based on style
+            switch(currentStyle) {
+                case 'cross':
+                    drawCross(crosshairX, crosshairY, color, thickness, length, gap, outlineEnabled, outlineColor, outlineThickness);
+                    break;
+                case 'dot':
+                    drawDot(crosshairX, crosshairY, color, thickness * 2, outlineEnabled, outlineColor, outlineThickness);
+                    break;
+                case 'circle':
+                    drawCircle(crosshairX, crosshairY, color, thickness, length, outlineEnabled, outlineColor, outlineThickness);
+                    break;
+                case 't-shape':
+                    drawTShape(crosshairX, crosshairY, color, thickness, length, gap, outlineEnabled, outlineColor, outlineThickness);
+                    break;
+                case 'square':
+                    drawSquare(crosshairX, crosshairY, color, thickness, length, gap, outlineEnabled, outlineColor, outlineThickness);
+                    break;
+                case 'split':
+                    drawSplit(crosshairX, crosshairY, color, thickness, length, gap * 2, outlineEnabled, outlineColor, outlineThickness);
+                    break;
+            }
+
+            // Draw center dot
+            if (centerDotEnabled) {
+                if (outlineEnabled) {
+                    ctx.fillStyle = outlineColor;
+                    ctx.beginPath();
+                    ctx.arc(crosshairX, crosshairY, dotSize + outlineThickness, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(crosshairX, crosshairY, dotSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
+        function drawCross(x, y, color, thickness, length, gap, outline, outlineColor, outlineThickness) {
+            if (outline) {
+                drawLine(x, y - gap - length, x, y - gap, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x, y + gap, x, y + gap + length, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x - gap - length, y, x - gap, y, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x + gap, y, x + gap + length, y, outlineColor, thickness + outlineThickness * 2);
+            }
+            drawLine(x, y - gap - length, x, y - gap, color, thickness);
+            drawLine(x, y + gap, x, y + gap + length, color, thickness);
+            drawLine(x - gap - length, y, x - gap, y, color, thickness);
+            drawLine(x + gap, y, x + gap + length, y, color, thickness);
+        }
+
+        function drawDot(x, y, color, size, outline, outlineColor, outlineThickness) {
+            if (outline) {
+                ctx.fillStyle = outlineColor;
+                ctx.beginPath();
+                ctx.arc(x, y, size + outlineThickness, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawCircle(x, y, color, thickness, radius, outline, outlineColor, outlineThickness) {
+            if (outline) {
+                ctx.strokeStyle = outlineColor;
+                ctx.lineWidth = thickness + outlineThickness * 2;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = thickness;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawTShape(x, y, color, thickness, length, gap, outline, outlineColor, outlineThickness) {
+            if (outline) {
+                drawLine(x, y - gap - length, x, y - gap, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x - gap - length, y, x - gap, y, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x + gap, y, x + gap + length, y, outlineColor, thickness + outlineThickness * 2);
+            }
+            drawLine(x, y - gap - length, x, y - gap, color, thickness);
+            drawLine(x - gap - length, y, x - gap, y, color, thickness);
+            drawLine(x + gap, y, x + gap + length, y, color, thickness);
+        }
+
+        function drawSquare(x, y, color, thickness, size, gap, outline, outlineColor, outlineThickness) {
+            const offset = gap + size;
+            if (outline) {
+                ctx.strokeStyle = outlineColor;
+                ctx.lineWidth = thickness + outlineThickness * 2;
+                ctx.strokeRect(x - offset, y - offset, offset * 2, offset * 2);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = thickness;
+            ctx.strokeRect(x - offset, y - offset, offset * 2, offset * 2);
+        }
+
+        function drawSplit(x, y, color, thickness, length, gap, outline, outlineColor, outlineThickness) {
+            if (outline) {
+                drawLine(x - gap / 2 - length, y, x - gap / 2, y, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x + gap / 2, y, x + gap / 2 + length, y, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x, y - gap / 2 - length, x, y - gap / 2, outlineColor, thickness + outlineThickness * 2);
+                drawLine(x, y + gap / 2, x, y + gap / 2 + length, outlineColor, thickness + outlineThickness * 2);
+            }
+            drawLine(x - gap / 2 - length, y, x - gap / 2, y, color, thickness);
+            drawLine(x + gap / 2, y, x + gap / 2 + length, y, color, thickness);
+            drawLine(x, y - gap / 2 - length, x, y - gap / 2, color, thickness);
+            drawLine(x, y + gap / 2, x, y + gap / 2 + length, y, color, thickness);
+        }
+
+        function drawLine(x1, y1, x2, y2, color, width) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'square';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+
+        // Mouse events for dragging
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (Math.abs(x - crosshairX) < 20 && Math.abs(y - crosshairY) < 20) {
+                isDragging = true;
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const rect = canvas.getBoundingClientRect();
+                crosshairX = e.clientX - rect.left;
+                crosshairY = e.clientY - rect.top;
+                updateCrosshair();
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        function resetCanvas() {
+            crosshairX = canvas.width / 2;
+            crosshairY = canvas.height / 2;
+            updateCrosshair();
+        }
+
+        function exportSettings() {
+            const settings = {
+                style: currentStyle,
+                color: document.getElementById('crosshairColor').value,
+                thickness: document.getElementById('thickness').value,
+                length: document.getElementById('length').value,
+                gap: document.getElementById('gap').value,
+                opacity: document.getElementById('opacity').value,
+                outlineEnabled: document.getElementById('outlineEnabled').checked,
+                outlineColor: document.getElementById('outlineColor').value,
+                outlineThickness: document.getElementById('outlineThickness').value,
+                centerDot: document.getElementById('centerDotEnabled').checked,
+                dotSize: document.getElementById('dotSize').value,
+                eyeColor: currentEyeColor
+            };
+            
+            const json = JSON.stringify(settings, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'milky-crosshair-config.json';
+            a.click();
+        }
+
+        // Initialize
+        window.addEventListener('load', initCanvas);
+        window.addEventListener('resize', () => {
+            const prevX = crosshairX / canvas.width;
+            const prevY = crosshairY / canvas.height;
+            initCanvas();
+            crosshairX = prevX * canvas.width;
+            crosshairY = prevY * canvas.height;
+            updateCrosshair();
+        });
+    </script>
+</body>
+</html>
